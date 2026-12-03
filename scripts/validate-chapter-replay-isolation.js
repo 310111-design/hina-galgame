@@ -28,6 +28,10 @@ const runtimeFunctions = [
   readFunction("openChapterMenu", "loadManualSlots"),
   readFunction("saveManualSlot", "loadManualSlot")
 ].join("\n");
+const getEndingDescription = new Function(
+  `${readFunction("getEndingDescription", "render")}\nreturn getEndingDescription;`
+)();
+assert.match(readFunction("render", "choose"), /description\.textContent\s*=\s*getEndingDescription\(replayMode\)/, "the ending card should use the current replay mode to choose its description");
 
 const originalState = {
   version: 2,
@@ -158,5 +162,12 @@ assert.deepEqual(harness.getState(), originalState, "returning should restore th
 assert.equal(storageValues.get("autosave"), JSON.stringify(originalState), "replay should leave the persisted autosave unchanged");
 assert.equal(storageValues.get("manual-slots"), manualSlotsRaw, "replay should leave persisted manual slots unchanged");
 assert.equal(writeCount, 0, "chapter replay should not write any storage before returning to main");
+
+const mainEndingDescription = getEndingDescription(false);
+const replayEndingDescription = getEndingDescription(true);
+assert.match(mainEndingDescription, /已完成 30 節共通篇並抵達路線結局/, "a full main-route ending should describe the completed common chapters");
+assert.match(replayEndingDescription, /本次章節重玩已抵達路線結局/, "a replay ending should identify itself as a chapter replay");
+assert.match(replayEndingDescription, /主線存檔不變/, "a replay ending should state that the main save is unchanged");
+assert.doesNotMatch(replayEndingDescription, /30 節共通篇|你的選擇與旗標會保存在這個瀏覽器中/, "a replay ending must not claim a full playthrough or persistent save");
 
 console.log(`Chapter replay isolation checks passed (${chapters.length} chapter entries, route-ending overrides, local choices, autosave/manual-save protection, restart, and main-state restoration).`);

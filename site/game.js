@@ -792,6 +792,13 @@ function renderFlags() {
   });
 }
 
+function getEndingDescription(isReplay) {
+  if (isReplay) {
+    return "本次章節重玩已抵達路線結局。旗標顯示這次重玩的狀態，主線存檔不變；也可以從章節選單回看其他段落。";
+  }
+  return "已完成 30 節共通篇並抵達路線結局。你的選擇與旗標會保存在這個瀏覽器中；也可以從章節選單回看其他段落。";
+}
+
 function render() {
   clearAutoAdvance();
   const chapter = chapters[state.chapter];
@@ -887,7 +894,7 @@ function render() {
     announceDialogue(`${title.textContent}。${summary.textContent}`);
     const description = document.createElement("p");
     description.className = "narration";
-    description.textContent = "已完成 30 節共通篇並抵達路線結局。你的選擇與旗標會保存在這個瀏覽器中；也可以從章節選單回看其他段落。";
+    description.textContent = getEndingDescription(replayMode);
     const flags = document.createElement("p");
     flags.className = "system";
     flags.textContent = `rest ${state.flags.rest}｜teamwork ${state.flags.teamwork}｜ordinary_day ${state.flags.ordinary_day}｜daily_checkin ${state.flags.daily_checkin}｜self_rest ${state.flags.self_rest}`;
